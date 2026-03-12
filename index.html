@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Список покупок</title>
+    <style>
+        *{
+            box-sizing: border-box;
+        }
+        body { font-family: Arial; max-width: 500px; margin: 20px auto; padding: 0 10px; }
+        input, button { padding: 12px; font-size: 16px; margin: 5px 0; width: 100%; }
+        ul { list-style: none; padding: 0; }
+        li { 
+            display: flex; 
+            align-items: center; 
+            padding: 15px; 
+            border-bottom: 1px solid #ddd;
+            font-size: 18px;
+        }
+        /* Главное: крупные чекбоксы по центру */
+        input[type="checkbox"] { 
+            width: 30px; 
+            height: 30px; 
+            margin: 0;
+            transform: scale(1.2);
+        }
+        label { margin-left: 15px; cursor: pointer; }
+        .checked label { text-decoration: line-through; color: #999; }
+    </style>
+</head>
+<body>
+    <h1>🛒 Список покупок</h1>
+    
+    <input id="newItem" placeholder="Новый продукт..." autofocus>
+    <button onclick="addItem()">Добавить</button>
+    <button onclick="clearAll()">Очистить всё</button>
+
+    <ul id="list"></ul>
+
+    <script>
+        // Загружаем сохраненный список или создаем пустой
+        let items = JSON.parse(localStorage.getItem('shop')) || [];
+
+        function showList() {
+            const html = items.map((item, i) => `
+                <li class="${item.checked ? 'checked' : ''}">
+                    <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggle(${i})">
+                    <label onclick="toggle(${i})">${item.name}</label>
+                </li>
+            `).join('');
+            
+            document.getElementById('list').innerHTML = html;
+            localStorage.setItem('shop', JSON.stringify(items));
+        }
+
+        function addItem() {
+            const input = document.getElementById('newItem');
+            if (input.value.trim()) {
+                items.push({ name: input.value, checked: false });
+                input.value = '';
+                showList();
+            }
+        }
+
+        function toggle(index) {
+            items[index].checked = !items[index].checked;
+            showList();
+        }
+
+        function clearAll() {
+            if (confirm('Очистить список?')) {
+                items = [];
+                showList();
+            }
+        }
+
+        // Показываем список при загрузке
+        showList();
+    </script>
+</body>
+</html>
